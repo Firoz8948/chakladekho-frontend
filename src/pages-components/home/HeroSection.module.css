@@ -32,7 +32,7 @@
   min-height: 280px;
   max-height: 560px;
   overflow: hidden;
-  background: var(--cream);
+  background: var(--background);
 }
 
 .bannerSlide {
@@ -99,7 +99,7 @@
   aspect-ratio: 1 / 1;
   max-height: 72vh;
   overflow: hidden;
-  background: var(--cream);
+  background: var(--background);
 }
 
 .mobileSlide {

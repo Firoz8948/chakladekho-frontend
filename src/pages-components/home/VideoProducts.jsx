@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 
 import BuyNowModal, { useBuyNow } from "@/components/BuyNowModal/BuyNowModal";
+import FreeGiftBadge from "@/components/FreeGiftBadge/FreeGiftBadge";
 import { useCart } from "@/hooks/useCart";
 import { calcDiscount, formatPrice } from "@/utils/formatPrice";
 import { mediaUrl } from "@/utils/mediaUrl";
@@ -322,6 +323,7 @@ function VideoProductCard({ item, isMobile, onOpen, onAdd, onBuyNow, onShare }) 
             {soldOut ? "Sold out" : "Buy Now"}
           </button>
         </div>
+        <FreeGiftBadge variant="video" />
       </div>
     </div>
   );

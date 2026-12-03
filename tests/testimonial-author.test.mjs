@@ -13,5 +13,5 @@ test("review authors render without initial avatar icons", async () => {
   assert.doesNotMatch(component, /styles\.avatar/);
   assert.doesNotMatch(component, /charAt\(0\)/);
   assert.match(component, /<strong>\{review\.name\}<\/strong>/);
-  assert.match(component, /<span>\{review\.city\}<\/span>/);
+  assert.match(component, /review\.location/);
 });

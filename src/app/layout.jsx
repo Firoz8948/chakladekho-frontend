@@ -1,6 +1,6 @@
 import "@/styles/globals.css";
 
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 
 import AppToaster from "@/components/AppToaster/AppToaster";
 import JsonLd from "@/components/JsonLd/JsonLd";
@@ -9,6 +9,7 @@ import FloatingCartBar from "@/components/FloatingCartBar/FloatingCartBar";
 import SiteChrome from "@/components/SiteChrome/SiteChrome";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
+import { FreeGiftProvider } from "@/context/FreeGiftContext";
 import { ASSETS, BRAND } from "@/utils/constants";
 import {
   DEFAULT_DESCRIPTION,
@@ -27,10 +28,10 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const manrope = Manrope({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-manrope",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -106,7 +107,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-IN" className={`${cormorant.variable} ${manrope.variable}`}>
+    <html lang="en-IN" className={`${cormorant.variable} ${inter.variable}`}>
       <head>
         {process.env.NEXT_PUBLIC_BUNNY_CDN_HOST ? (
           <>
@@ -137,9 +138,11 @@ export default function RootLayout({ children }) {
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <AuthProvider>
           <CartProvider>
-            <AppToaster />
-            <SiteChrome>{children}</SiteChrome>
-            <FloatingCartBar />
+            <FreeGiftProvider>
+              <AppToaster />
+              <SiteChrome>{children}</SiteChrome>
+              <FloatingCartBar />
+            </FreeGiftProvider>
           </CartProvider>
         </AuthProvider>
       </body>

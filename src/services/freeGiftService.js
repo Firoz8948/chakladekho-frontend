@@ -5,7 +5,8 @@ let cache = null;
 
 /** Active free gift ({ title, image_url }) or null when disabled. */
 export function fetchFreeGift({ fresh = false } = {}) {
-  if (fresh || !cache || Date.now() - cache.at > CACHE_MS) {
+  if (fresh) cache = null;
+  if (!cache || Date.now() - cache.at > CACHE_MS) {
     cache = {
       at: Date.now(),
       promise: api
@@ -15,4 +16,8 @@ export function fetchFreeGift({ fresh = false } = {}) {
     };
   }
   return cache.promise;
+}
+
+export function invalidateFreeGiftCache() {
+  cache = null;
 }

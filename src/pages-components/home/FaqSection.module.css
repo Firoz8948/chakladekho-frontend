@@ -1,5 +1,5 @@
 .wrap {
-  background: var(--bg-primary);
+  background: var(--background);
 }
 
 .list {
@@ -14,7 +14,7 @@
 .item {
   border: 1px solid var(--border-light);
   border-radius: 0;
-  background: var(--bg-soft);
+  background: #fff;
   overflow: hidden;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }

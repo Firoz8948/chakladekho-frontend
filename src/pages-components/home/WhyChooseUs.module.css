@@ -1,3 +1,7 @@
+.sectionBand {
+  background: var(--section-bg);
+}
+
 .scrollWrap {
   width: 100%;
 }
@@ -41,14 +45,18 @@
 }
 
 .card h3 {
-  font-family: var(--font-heading);
+  font-family: var(--font-ui);
   font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.01em;
   color: var(--color-maroon);
   margin-bottom: var(--space-2);
 }
 
 .card p {
+  font-family: var(--font-body);
   font-size: var(--text-sm);
+  font-weight: var(--font-regular);
   color: var(--text-muted);
   line-height: var(--leading-loose);
 }

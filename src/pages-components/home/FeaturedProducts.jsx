@@ -31,7 +31,7 @@ export default function FeaturedProducts() {
 
         {loading ? (
           <div className={styles.grid}>
-            {Array.from({ length: 4 }).map((_, i) => (
+            {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className={`skeleton ${styles.skeletonCard}`} />
             ))}
           </div>

@@ -1,0 +1,76 @@
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  flex-shrink: 0;
+  padding: 8px 10px;
+  margin-top: auto;
+  background: #e8f7ee;
+  border-top: 2px solid #15803d;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #0b5c2a;
+  text-align: center;
+}
+
+.card span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.pdp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px;
+  background: color-mix(in srgb, #15803d 10%, var(--bg-cream, #faf8f5));
+  border: 1px solid color-mix(in srgb, #15803d 35%, transparent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0f6b32;
+}
+
+.pdp span {
+  line-height: 1.35;
+}
+
+@media (max-width: 860px) {
+  .pdp {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+  }
+}
+
+.video {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: rgba(21, 128, 61, 0.35);
+  border: 1px solid rgba(134, 239, 172, 0.45);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #bbf7d0;
+  text-align: center;
+}
+
+.video span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

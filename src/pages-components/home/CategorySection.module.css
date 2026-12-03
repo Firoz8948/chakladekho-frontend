@@ -1,5 +1,5 @@
 .wrap {
-  background: var(--bg-soft);
+  background: var(--background);
   min-height: 220px;
 }
 
@@ -107,7 +107,7 @@
   overflow: hidden;
   border: 2px solid color-mix(in srgb, var(--color-maroon) 14%, transparent);
   box-shadow: 0 6px 16px rgba(var(--primary-rgb), 0.08);
-  background: color-mix(in srgb, var(--primary) 5%, var(--cream));
+  background: color-mix(in srgb, var(--primary) 3%, #fff);
   transition: border-color 0.2s ease;
 }
 

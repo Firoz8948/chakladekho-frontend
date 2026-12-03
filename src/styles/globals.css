@@ -3,7 +3,7 @@
    ============================================ */
 
 /* Fonts are self-hosted via next/font in app/layout.jsx
-   (Cormorant Garamond headings + Manrope body/UI). */
+   (Cormorant Garamond display + Inter body/UI). */
 
 /* ---------- CSS VARIABLES ---------- */
 :root {
@@ -17,8 +17,8 @@
   --secondary-hover: #4A261C;
   --secondary-rgb: 94, 48, 35;
 
-  --cream: #F3E9DC;
-  --cream-rgb: 243, 233, 220;
+  --cream: #FAF8F5;
+  --cream-rgb: 250, 248, 245;
 
   --success: #34A853;
   --warning: #FABB05;
@@ -30,7 +30,7 @@
   --text-muted-color: rgba(0, 0, 0, 0.58);
 
   --background: #FFFFFF;
-  --section-bg: #F3E9DC;
+  --section-bg: #FAF8F5;
   --card-bg: #FFFFFF;
   --white-rgb: 255, 255, 255;
   --black-rgb: 0, 0, 0;
@@ -99,12 +99,11 @@
   --radius-xl: 32px;
   --radius-full: 9999px;
 
-  /* --- Typography: Cormorant Garamond + Manrope via next/font --- */
+  /* --- Typography: Cormorant Garamond + Inter via next/font --- */
   --font-heading: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-body: var(--font-manrope), Manrope, system-ui, sans-serif;
-  --font-ui: var(--font-manrope), Manrope, system-ui, sans-serif;
-  --font-product-title: var(--font-cormorant), "Cormorant Garamond", Georgia,
-    serif;
+  --font-body: var(--font-inter), Inter, system-ui, sans-serif;
+  --font-ui: var(--font-inter), Inter, system-ui, sans-serif;
+  --font-product-title: var(--font-inter), Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", "Courier New", monospace;
 
   /* --- Font Sizes --- */
@@ -306,9 +305,10 @@ button {
    ============================================ */
 
 .section-title {
-  font-family: var(--font-heading);
+  font-family: var(--font-ui);
   font-size: var(--text-3xl);
-  font-weight: var(--font-bold);
+  font-weight: var(--font-regular);
+  letter-spacing: -0.01em;
   color: var(--color-maroon);
   text-align: center;
   margin-bottom: var(--space-3);

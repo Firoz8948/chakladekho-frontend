@@ -10,6 +10,8 @@ import {
   getPromoCodeUsage,
   updatePromoCode,
 } from "@/services/adminService";
+import AdminWhatsAppLink from "@/components/AdminWhatsAppLink/AdminWhatsAppLink";
+import { useAdminWhatsAppOutreach } from "@/hooks/useAdminWhatsAppOutreach";
 import { formatPrice } from "@/utils/formatPrice";
 import { SITE_NAME, SITE_URL } from "@/utils/seo";
 import styles from "./promocodes.module.css";
@@ -63,6 +65,7 @@ export default function AdminPromoCodesPage() {
   const [saving, setSaving] = useState(false);
   const [usagePromo, setUsagePromo] = useState(null);
   const [usageLoading, setUsageLoading] = useState(false);
+  const { gift, promos } = useAdminWhatsAppOutreach();
 
   const load = async () => {
     setLoading(true);
@@ -473,7 +476,21 @@ export default function AdminPromoCodesPage() {
                   <tr key={row.order_id}>
                     <td>#{row.order_id}</td>
                     <td>{row.customer_name || "—"}</td>
-                    <td>{row.customer_phone || "—"}</td>
+                    <td>
+                      {row.customer_phone ? (
+                        <span className={styles.phoneCell}>
+                          <span>{row.customer_phone}</span>
+                          <AdminWhatsAppLink
+                            phone={row.customer_phone}
+                            customerName={row.customer_name}
+                            gift={gift}
+                            promos={promos}
+                          />
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                     <td>
                       {(row.products || [])
                         .map((p) => `${p.name} × ${p.quantity}`)

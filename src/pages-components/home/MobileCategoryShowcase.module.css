@@ -1,11 +1,6 @@
 .wrap {
   display: none;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--cream) 70%, var(--background)),
-      var(--bg-soft)
-    );
+  background: var(--background);
 }
 
 .inner {
@@ -59,7 +54,7 @@
   position: relative;
   min-height: 168px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--primary) 6%, var(--cream));
+  background: color-mix(in srgb, var(--primary) 3%, #fff);
 }
 
 .image {

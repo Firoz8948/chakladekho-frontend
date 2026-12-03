@@ -121,7 +121,10 @@ function OrdersContent() {
                   <strong>#{order.order_id}</strong>
                   <span className={styles.date}>{formatDate(order.created_at)}</span>
                 </div>
-                <span className={styles.status}>{order.order_status}</span>
+                <span className={styles.status}>
+                  {order.customer_status_label ||
+                    order.order_status?.replace(/_/g, " ")}
+                </span>
               </div>
 
               <div className={styles.items}>

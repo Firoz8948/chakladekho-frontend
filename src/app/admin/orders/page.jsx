@@ -2,22 +2,30 @@
 import { useEffect, useState } from "react";
 import {
   getAdminOrders,
+  pushOrderToShadowfax,
   pushOrderToShipmozo,
   pushOrderToShiprocket,
   updateOrderStatus,
 } from "@/services/adminService";
-import CustomOrderModal from "@/pages-components/admin/orders/CustomOrderModal";
+import { ADMIN_ORDER_STATUS, formatOrderStatus } from "@/utils/constants";
+import Link from "next/link";
+
+import AdminWhatsAppLink from "@/components/AdminWhatsAppLink/AdminWhatsAppLink";
+import { useAdminWhatsAppOutreach } from "@/hooks/useAdminWhatsAppOutreach";
 import styles from "./orders.module.css";
 
-const STATUSES = ["all", "pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+const STATUSES = ["all", ...ADMIN_ORDER_STATUS];
 
 const STATUS_COLORS = {
   pending: { bg: "var(--warning-bg)", color: "var(--warning)", border: "var(--warning)" },
-  confirmed: { bg: "var(--info-bg)", color: "var(--info)", border: "var(--info)" },
-  processing: { bg: "var(--bg-cream)", color: "var(--secondary)", border: "var(--secondary)" },
+  accepted: { bg: "var(--info-bg)", color: "var(--info)", border: "var(--info)" },
+  sent_to_shadowfax: { bg: "var(--bg-cream)", color: "var(--secondary)", border: "var(--secondary)" },
+  picked_up: { bg: "var(--bg-cream)", color: "var(--secondary)", border: "var(--secondary)" },
   shipped: { bg: "var(--success-bg)", color: "var(--success)", border: "var(--success)" },
   delivered: { bg: "var(--success-bg)", color: "var(--success)", border: "var(--success)" },
   cancelled: { bg: "var(--error-bg)", color: "var(--error)", border: "var(--error)" },
+  confirmed: { bg: "var(--info-bg)", color: "var(--info)", border: "var(--info)" },
+  processing: { bg: "var(--warning-bg)", color: "var(--warning)", border: "var(--warning)" },
 };
 
 function formatOrderTime(iso) {
@@ -45,14 +53,22 @@ export default function AdminOrdersPage() {
   const [shippingOrder, setShippingOrder] = useState(null);
   const [shippingProvider, setShippingProvider] = useState(null);
   const [expanded, setExpanded] = useState(null);
-  const [customOpen, setCustomOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const LIMIT = 15;
+  const { gift, promos } = useAdminWhatsAppOutreach();
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearchTerm(searchInput.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   useEffect(() => {
     setLoading(true);
     const params = { page, limit: LIMIT };
     if (statusFilter !== "all") params.status = statusFilter;
+    if (searchTerm) params.search = searchTerm;
     getAdminOrders(params)
       .then((res) => {
         setOrders(res.data.orders);
@@ -60,7 +76,7 @@ export default function AdminOrdersPage() {
       })
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [page, statusFilter, reloadKey]);
+  }, [page, statusFilter, searchTerm, reloadKey]);
 
   const handleStatusUpdate = async (orderId, newStatus) => {
     setUpdating(orderId);
@@ -100,6 +116,41 @@ export default function AdminOrdersPage() {
         err?.response?.data?.detail ||
           err.message ||
           "Failed to send order to Shiprocket"
+      );
+    } finally {
+      setShippingOrder(null);
+      setShippingProvider(null);
+    }
+  };
+
+  const handleShadowfax = async (orderId) => {
+    setShippingOrder(orderId);
+    setShippingProvider("shadowfax");
+    try {
+      const res = await pushOrderToShadowfax(orderId);
+      const shipment = res.data?.shipment;
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.order_id === orderId
+            ? {
+                ...o,
+                shipment: shipment || o.shipment,
+                order_status: "sent_to_shadowfax",
+              }
+            : o
+        )
+      );
+      const awb = shipment?.awb_code || shipment?.shadowfax_awb;
+      alert(
+        awb
+          ? `Sent to Shadowfax · AWB ${awb}`
+          : "Sent to Shadowfax (check backend logs if AWB missing)",
+      );
+    } catch (err) {
+      alert(
+        err?.response?.data?.detail ||
+          err.message ||
+          "Failed to send order to Shadowfax",
       );
     } finally {
       setShippingOrder(null);
@@ -148,13 +199,36 @@ export default function AdminOrdersPage() {
           <h2 className={styles.title}>Orders</h2>
           <p className={styles.subtitle}>{total} total orders</p>
         </div>
-        <button
-          type="button"
-          className={styles.customOrderBtn}
-          onClick={() => setCustomOpen(true)}
-        >
+        <Link href="/admin/custom-order" className={styles.customOrderBtn}>
           + Custom Order
-        </button>
+        </Link>
+      </div>
+
+      <div className={styles.searchRow}>
+        <input
+          type="search"
+          className={styles.searchInput}
+          placeholder="Search by order ID, customer name, or mobile…"
+          value={searchInput}
+          onChange={(e) => {
+            setSearchInput(e.target.value);
+            setPage(1);
+          }}
+          aria-label="Search orders"
+        />
+        {searchInput.trim() ? (
+          <button
+            type="button"
+            className={styles.searchClear}
+            onClick={() => {
+              setSearchInput("");
+              setSearchTerm("");
+              setPage(1);
+            }}
+          >
+            Clear
+          </button>
+        ) : null}
       </div>
 
       <div className={styles.tabs}>
@@ -167,7 +241,7 @@ export default function AdminOrdersPage() {
               setPage(1);
             }}
           >
-            {s.charAt(0).toUpperCase() + s.slice(1)}
+            {s === "all" ? "All" : formatOrderStatus(s, { admin: true })}
           </button>
         ))}
       </div>
@@ -204,7 +278,17 @@ export default function AdminOrdersPage() {
                     ) : null}
                   </span>
                   <span className={styles.orderCustomer}>
-                    {order.customer?.name} · {order.customer?.phone}
+                    <span>
+                      {order.customer?.name} · {order.customer?.phone}
+                    </span>
+                    {order.customer?.phone ? (
+                      <AdminWhatsAppLink
+                        phone={order.customer.phone}
+                        customerName={order.customer?.name}
+                        gift={gift}
+                        promos={promos}
+                      />
+                    ) : null}
                   </span>
                   {order.is_custom && order.items?.[0]?.name ? (
                     <span className={styles.customProduct}>
@@ -225,7 +309,7 @@ export default function AdminOrdersPage() {
                       border: `1px solid ${STATUS_COLORS[order.order_status]?.border}`,
                     }}
                   >
-                    {order.order_status}
+                    {formatOrderStatus(order.order_status, { admin: true })}
                   </span>
                   <span className={styles.orderTotal}>
                     ₹{order.total?.toLocaleString("en-IN")}
@@ -240,6 +324,9 @@ export default function AdminOrdersPage() {
                   ) : null}
                   {order.shipment?.shipmozo_reference_id ? (
                     <span className={styles.shipBadgeMozo}>Shipmozo</span>
+                  ) : null}
+                  {order.shipment?.shadowfax_awb ? (
+                    <span className={styles.shipBadgeSfx}>Shadowfax</span>
                   ) : null}
                   <span className={styles.chevron}>
                     {expanded === order.id ? "▲" : "▼"}
@@ -346,18 +433,50 @@ export default function AdminOrdersPage() {
                             : "Send to Shipmozo"}
                       </button>
                     </div>
+                    <div className={styles.shipPartner}>
+                      <p className={styles.shipInfo}>
+                        {order.shipment?.shadowfax_awb ? (
+                          <>
+                            Shadowfax AWB: {order.shipment.shadowfax_awb}
+                            {order.shipment.tracking_url ? (
+                              <>
+                                {" "}
+                                ·{" "}
+                                <a
+                                  href={order.shipment.tracking_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Track
+                                </a>
+                              </>
+                            ) : null}
+                          </>
+                        ) : (
+                          "Shadowfax: not sent yet."
+                        )}
+                      </p>
+                      <button
+                        type="button"
+                        className={styles.shipBtnSfx}
+                        disabled={!!shippingOrder}
+                        onClick={() => handleShadowfax(order.order_id)}
+                      >
+                        {isBusy(order.order_id, "shadowfax")
+                          ? "Sending…"
+                          : order.shipment?.shadowfax_awb
+                            ? "Re-send Shadowfax"
+                            : "Send to Shadowfax"}
+                      </button>
+                    </div>
                   </div>
 
                   <div className={styles.statusUpdate}>
                     <h4 className={styles.detailTitle}>Update Status</h4>
                     <div className={styles.statusBtns}>
-                      {[
-                        "confirmed",
-                        "processing",
-                        "shipped",
-                        "delivered",
-                        "cancelled",
-                      ].map((s) => (
+                      {ADMIN_ORDER_STATUS.filter(
+                        (s) => s !== "sent_to_shadowfax",
+                      ).map((s) => (
                         <button
                           key={s}
                           className={`${styles.statusBtn} ${
@@ -378,7 +497,7 @@ export default function AdminOrdersPage() {
                           }
                           onClick={() => handleStatusUpdate(order.order_id, s)}
                         >
-                          {s}
+                          {formatOrderStatus(s, { admin: true })}
                         </button>
                       ))}
                     </div>
@@ -412,15 +531,6 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
-      <CustomOrderModal
-        open={customOpen}
-        onClose={() => setCustomOpen(false)}
-        onCreated={() => {
-          setPage(1);
-          setStatusFilter("all");
-          setReloadKey((k) => k + 1);
-        }}
-      />
     </div>
   );
 }

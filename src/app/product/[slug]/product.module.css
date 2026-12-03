@@ -1,6 +1,10 @@
 .page {
   padding-top: 1.25rem;
-  padding-bottom: 0;
+  padding-bottom: var(--space-8);
+}
+
+.testimonialsWrap {
+  margin-top: clamp(2rem, 4vw, 3rem);
 }
 
 .breadcrumb {
@@ -42,6 +46,10 @@
 }
 
 @media (max-width: 860px) {
+  .breadcrumb {
+    display: none;
+  }
+
   .top {
     grid-template-columns: 1fr;
     gap: 1.5rem;

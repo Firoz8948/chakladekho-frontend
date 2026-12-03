@@ -183,6 +183,13 @@
   margin: 0;
 }
 
+.phoneCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 720px) {
   .tableWrap {
     overflow-x: auto;

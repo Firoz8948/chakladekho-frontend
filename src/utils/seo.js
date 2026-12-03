@@ -12,8 +12,24 @@ export function absoluteUrl(path = "/") {
 }
 
 /** Verified compatible: 2848×1504 (~1.89:1), ~155KB WebP */
-export const OG_IMAGE =
-  process.env.NEXT_PUBLIC_OG_IMAGE || absoluteUrl(ASSETS.ogImage);
+function resolveOgImage() {
+  const fallback = absoluteUrl(ASSETS.ogImage);
+  const fromEnv = (process.env.NEXT_PUBLIC_OG_IMAGE || "").trim();
+  if (!fromEnv) return fallback;
+  if (fromEnv.includes("...") || fromEnv === `${SITE_URL}/...`) return fallback;
+  try {
+    const parsed = new URL(fromEnv);
+    const path = parsed.pathname || "";
+    const looksLikeImage =
+      /\.(webp|jpe?g|png|gif)$/i.test(path) || path.includes("/assets/");
+    if (!looksLikeImage) return fallback;
+    return fromEnv;
+  } catch {
+    return fallback;
+  }
+}
+
+export const OG_IMAGE = resolveOgImage();
 
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
@@ -38,12 +54,15 @@ export function truncate(text = "", max = 155) {
 
 /** Shared Open Graph + Twitter defaults */
 export function socialImages(image = OG_IMAGE, alt = `${SITE_NAME} — Kitchen Essentials`) {
+  const url = image || OG_IMAGE;
   return [
     {
-      url: image,
+      url,
+      secureUrl: url.startsWith("https://") ? url : undefined,
       width: OG_IMAGE_WIDTH,
       height: OG_IMAGE_HEIGHT,
       alt,
+      type: url.endsWith(".webp") ? "image/webp" : undefined,
     },
   ];
 }

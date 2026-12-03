@@ -5,12 +5,12 @@
 }
 
 .category {
-  font-family: var(--font-product-title);
+  font-family: var(--font-ui);
   font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--secondary, var(--primary));
-  font-weight: 700;
+  font-weight: var(--font-medium);
 }
 
 .name {
@@ -18,19 +18,28 @@
   font-size: clamp(1.45rem, 2.4vw, 1.9rem);
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.25;
+  line-height: 1.35;
   color: var(--text);
   margin: 0;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  display: block;
+  overflow: visible;
 }
 
 .titleRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: 0.75rem;
+  height: auto;
+  min-height: 0;
 }
 
 .shareBtn {
+  align-self: start;
   flex-shrink: 0;
   width: 40px;
   height: 40px;
@@ -105,11 +114,16 @@
 .variantOptions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
 
 .variantBtn {
-  padding: 0.45rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-width: 6.5rem;
+  padding: 0.65rem 0.85rem;
   border: 1.5px solid var(--border-light);
   border-radius: 0;
   background: #fff;
@@ -117,6 +131,43 @@
   font-weight: 500;
   cursor: pointer;
   color: var(--text);
+  text-align: left;
+}
+
+.variantOptionSize {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: inherit;
+}
+
+.variantOptionPrice {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--primary);
+}
+
+.variantOptionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-top: 0.1rem;
+}
+
+.variantOptionMrp {
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-decoration: line-through;
+  opacity: 0.75;
+  color: var(--text-muted);
+}
+
+.variantOptionOff {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #15803d;
 }
 
 .variantBtnActive {
@@ -124,6 +175,18 @@
   background: var(--primary);
   color: #fff;
   font-weight: 700;
+}
+
+.variantBtnActive .variantOptionPrice {
+  color: #fff;
+}
+
+.variantBtnActive .variantOptionMrp {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.variantBtnActive .variantOptionOff {
+  color: #bbf7d0;
 }
 
 .variantBtnDisabled {
@@ -317,5 +380,20 @@
   .actionBtns {
     width: 100%;
     flex: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .freeGiftSlot {
+    order: -1;
+    width: 100%;
+  }
+
+  .titleRow {
+    grid-template-columns: 1fr;
+  }
+
+  .shareBtn {
+    display: none;
   }
 }

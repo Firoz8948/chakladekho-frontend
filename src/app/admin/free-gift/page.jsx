@@ -10,7 +10,7 @@ import {
   updateFreeGift,
   uploadFreeGiftImage,
 } from "@/services/adminService";
-import { fetchFreeGift } from "@/services/freeGiftService";
+import { fetchFreeGift, invalidateFreeGiftCache } from "@/services/freeGiftService";
 import { mediaUrl } from "@/utils/mediaUrl";
 import styles from "./free-gift.module.css";
 
@@ -95,12 +95,9 @@ export default function AdminFreeGiftPage() {
       }
       const res = await updateFreeGift({ title: title.trim(), is_active: isActive });
       apply(res.data);
+      invalidateFreeGiftCache();
       fetchFreeGift({ fresh: true });
-      toast.success(
-        res.data?.is_active
-          ? "Saved — free gift is showing to customers"
-          : "Saved — free gift is hidden from customers",
-      );
+      toast.success(res.data?.is_active ? "Saved — gift is active" : "Saved — gift is inactive");
     } catch (err) {
       toast.error(errorMessage(err, "Failed to save"));
     } finally {
@@ -123,24 +120,42 @@ export default function AdminFreeGiftPage() {
       <div className={styles.header}>
         <h2 className={styles.title}>Free Gift</h2>
         <p className={styles.subtitle}>
-          When on, this gift is shown as a free item in the cart and in the
-          checkout &ldquo;Your box&rdquo; summary on every order.
+          One free gift for the whole store — you always edit the same setting
+          (title &amp; image). Saving updates it; nothing is deleted unless you
+          change the title or image. When <strong>Active</strong>, it appears in
+          cart, checkout, and on product cards.
         </p>
       </div>
 
       <form className={styles.card} onSubmit={handleSave}>
-        <p className={saved.is_active ? styles.statusOn : styles.statusOff}>
-          Customers currently see: {saved.is_active ? "Free gift ON" : "Free gift OFF"}
-        </p>
-
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={isActive}
-            onChange={(e) => setIsActive(e.target.checked)}
-          />
-          Show free gift to customers
-        </label>
+        <fieldset className={styles.statusFieldset}>
+          <legend>Status</legend>
+          <div className={styles.statusRow}>
+            <button
+              type="button"
+              className={`${styles.statusBtn} ${isActive ? styles.statusBtnOn : ""}`}
+              onClick={() => setIsActive(true)}
+            >
+              Active
+            </button>
+            <button
+              type="button"
+              className={`${styles.statusBtn} ${!isActive ? styles.statusBtnOn : ""}`}
+              onClick={() => setIsActive(false)}
+            >
+              Inactive
+            </button>
+          </div>
+          <p className={isActive ? styles.statusHintOn : styles.statusHintOff}>
+            {isActive
+              ? "Live on the website (after you click Save)."
+              : "Hidden from customers until you set Active and Save."}
+          </p>
+          <p className={styles.muted}>
+            Saved status now:{" "}
+            <strong>{saved.is_active ? "Active" : "Inactive"}</strong>
+          </p>
+        </fieldset>
 
         <label className={styles.field}>
           Title

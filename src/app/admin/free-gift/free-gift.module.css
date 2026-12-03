@@ -31,36 +31,59 @@
   margin-bottom: 24px;
 }
 
-.statusOn,
-.statusOff {
+.statusFieldset {
+  border: 1px solid var(--border-medium);
   margin: 0;
-  padding: 8px 12px;
-  font-size: 0.85rem;
-  font-weight: 700;
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.statusOn {
+.statusFieldset legend {
+  padding: 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primary);
+}
+
+.statusRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.statusBtn {
+  border: 2px solid var(--border-medium);
+  background: var(--background);
+  color: var(--text-muted);
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.statusBtnOn {
+  border-color: #15803d;
   background: #dcfce7;
   color: #15803d;
 }
 
-.statusOff {
-  background: var(--section-bg);
-  color: var(--text-muted);
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.statusHintOn,
+.statusHintOff {
+  margin: 0;
+  font-size: 0.82rem;
   font-weight: 600;
-  color: var(--heading);
-  cursor: pointer;
 }
 
-.check input {
-  width: 18px;
-  height: 18px;
+.statusHintOn {
+  color: #15803d;
+}
+
+.statusHintOff {
+  color: var(--text-muted);
 }
 
 .unsaved {

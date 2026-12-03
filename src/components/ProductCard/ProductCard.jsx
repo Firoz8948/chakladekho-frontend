@@ -5,6 +5,7 @@ import { FiShoppingCart, FiShare2 } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import BuyNowModal, { useBuyNow } from "@/components/BuyNowModal/BuyNowModal";
+import FreeGiftBadge from "@/components/FreeGiftBadge/FreeGiftBadge";
 import { useCart } from "@/hooks/useCart";
 import { calcDiscount, formatPrice } from "@/utils/formatPrice";
 import { mediaUrl } from "@/utils/mediaUrl";
@@ -110,6 +111,7 @@ export default function ProductCard({ product }) {
             </button>
           </div>
         </div>
+        <FreeGiftBadge variant="card" />
       </Link>
       <BuyNowModal
         open={buyNow.open}

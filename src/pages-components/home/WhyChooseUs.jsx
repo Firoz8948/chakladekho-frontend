@@ -11,7 +11,7 @@ const FEATURES = [
 
 export default function WhyChooseUs() {
   return (
-    <section className="section">
+    <section className={`section ${styles.sectionBand}`}>
       <div className="container">
         <h2 className="section-title">Why Choose Us</h2>
         <p className="section-subtitle">Kitchen tools made to perform, service you can trust</p>

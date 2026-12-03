@@ -2,20 +2,24 @@
 
 import { useEffect, useState } from "react";
 
+import { useFreeGiftContext } from "@/context/FreeGiftContext";
 import { fetchFreeGift } from "@/services/freeGiftService";
 
 export function useFreeGift() {
-  const [gift, setGift] = useState(null);
+  const ctx = useFreeGiftContext();
+  const [solo, setSolo] = useState(null);
 
   useEffect(() => {
+    if (ctx) return undefined;
     let active = true;
     fetchFreeGift().then((data) => {
-      if (active) setGift(data);
+      if (active) setSolo(data);
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [ctx]);
 
-  return gift;
+  if (ctx) return ctx.gift;
+  return solo;
 }

@@ -53,12 +53,41 @@ export const CATEGORIES = [
 
 export const ORDER_STATUS = [
   "pending",
-  "confirmed",
-  "processing",
+  "accepted",
+  "picked_up",
   "shipped",
   "delivered",
   "cancelled",
 ];
+
+/** Admin-only internal statuses (shown on admin orders UI). */
+export const ADMIN_ORDER_STATUS = [
+  "pending",
+  "accepted",
+  "sent_to_shadowfax",
+  "picked_up",
+  "shipped",
+  "delivered",
+  "cancelled",
+];
+
+export const ORDER_STATUS_LABELS = {
+  pending: "Pending",
+  accepted: "Accepted",
+  sent_to_shadowfax: "Sent to Shadowfax",
+  picked_up: "Picked up",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  confirmed: "Accepted",
+  processing: "Pending",
+};
+
+export function formatOrderStatus(status, { admin = false } = {}) {
+  const key = (status || "pending").toLowerCase();
+  if (!admin && key === "sent_to_shadowfax") return "Accepted";
+  return ORDER_STATUS_LABELS[key] || key.replace(/_/g, " ");
+}
 
 export const FREE_SHIPPING_THRESHOLD = 0;
 export const FLAT_SHIPPING_CHARGE = 0;

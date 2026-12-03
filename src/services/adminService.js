@@ -64,6 +64,9 @@ export const pushOrderToShiprocket = (orderId) =>
 export const pushOrderToShipmozo = (orderId) =>
   adminApi.post(`/admin/orders/${orderId}/shipmozo`);
 
+export const pushOrderToShadowfax = (orderId) =>
+  adminApi.post(`/admin/orders/${orderId}/shadowfax`);
+
 export const getAdminPayments = (params) =>
   adminApi.get("/admin/payments", { params });
 

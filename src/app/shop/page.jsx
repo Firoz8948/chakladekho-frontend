@@ -47,10 +47,11 @@ export async function generateMetadata({ searchParams }) {
   }
 
   return pageMetadata({
-    title: "Shop Kitchen Essentials",
+    title: "Kitchen Essentials — Chakla, Tawa, Belan & More",
     description:
-      "Browse ChaklaDekho's range — chakla, tawa, belan, serving spoons, spatulas, and mortar & pestle. Quality kitchen tools shipped across India.",
+      "ChaklaDekho — shop chakla, tawa, belan, serving spoons, spatulas, and mortar & pestle. Quality kitchen essentials with free shipping across India.",
     path: "/shop",
+    image: OG_IMAGE,
     keywords: [
       "shop kitchen essentials",
       "buy chakla online",

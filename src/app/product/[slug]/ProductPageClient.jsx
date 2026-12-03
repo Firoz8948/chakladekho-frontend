@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import toast from "react-hot-toast";
 
 import Loader from "@/components/Loader/Loader";
 import Testimonials from "@/pages-components/home/Testimonials";
@@ -13,6 +14,7 @@ import {
   RelatedProducts,
 } from "@/pages-components/product";
 import { productService } from "@/services/productService";
+import { productShareUrl, shareLink } from "@/utils/share";
 import styles from "./product.module.css";
 
 export default function ProductPageClient({ slug }) {
@@ -33,6 +35,17 @@ export default function ProductPageClient({ slug }) {
       active = false;
     };
   }, [slug]);
+
+  const handleShare = useCallback(async () => {
+    if (!product) return;
+    const res = await shareLink({
+      title: product.name,
+      text: `Check out ${product.name} on ChaklaDekho`,
+      url: productShareUrl(product.slug),
+    });
+    if (res.method === "clipboard") toast.success("Link copied");
+    else if (res.method === "failed") toast.error("Could not share");
+  }, [product]);
 
   if (loading) return <Loader fullScreen />;
 
@@ -59,8 +72,12 @@ export default function ProductPageClient({ slug }) {
         </nav>
 
         <div className={styles.top}>
-          <ProductImages images={product.images} name={product.name} />
-          <ProductInfo product={product} />
+          <ProductImages
+            images={product.images}
+            name={product.name}
+            onShare={handleShare}
+          />
+          <ProductInfo product={product} onShare={handleShare} />
         </div>
 
         <ProductMetafields product={product} />
@@ -70,7 +87,9 @@ export default function ProductPageClient({ slug }) {
 
       <RelatedProducts product={product} />
 
-      <Testimonials />
+      <div className={styles.testimonialsWrap}>
+        <Testimonials />
+      </div>
     </div>
   );
 }

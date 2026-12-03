@@ -5,6 +5,7 @@ import { FiMinus, FiPlus, FiShare2 } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import Button from "@/components/Button/Button";
+import FreeGiftBadge from "@/components/FreeGiftBadge/FreeGiftBadge";
 import BuyNowModal, { useBuyNow } from "@/components/BuyNowModal/BuyNowModal";
 import { useCart } from "@/hooks/useCart";
 import { calcDiscount, formatPrice } from "@/utils/formatPrice";
@@ -27,7 +28,7 @@ function optionKey(option) {
   return String(option.id ?? option.name);
 }
 
-export default function ProductInfo({ product }) {
+export default function ProductInfo({ product, onShare }) {
   const { addToCart } = useCart();
   const buyNow = useBuyNow();
   const [qty, setQty] = useState(1);
@@ -58,9 +59,8 @@ export default function ProductInfo({ product }) {
     if (!priced.length) return null;
     return priced.reduce((min, o) => (o.price < min.price ? o : min));
   }, [options]);
-  const priceSource = selectedOption || cheapestOption;
-  const showFrom =
-    needsChoice && new Set(options.map((o) => o.price)).size > 1;
+  const hasVariants = options.length > 0;
+  const priceSource = selectedOption || (hasVariants ? null : cheapestOption);
 
   const displayPrice = priceSource?.price ?? product.price;
   const displayMrp = priceSource?.mrp ?? product.mrp;
@@ -141,15 +141,17 @@ export default function ProductInfo({ product }) {
     buyNow.openBuyNow(product, qty, cartOptions);
   };
 
-  const handleShare = async () => {
-    const res = await shareLink({
-      title: product.name,
-      text: `Check out ${product.name} on ChaklaDekho`,
-      url: productShareUrl(product.slug),
+  const share =
+    onShare ??
+    (async () => {
+      const res = await shareLink({
+        title: product.name,
+        text: `Check out ${product.name} on ChaklaDekho`,
+        url: productShareUrl(product.slug),
+      });
+      if (res.method === "clipboard") toast.success("Link copied");
+      else if (res.method === "failed") toast.error("Could not share");
     });
-    if (res.method === "clipboard") toast.success("Link copied");
-    else if (res.method === "failed") toast.error("Could not share");
-  };
 
   return (
     <div className={styles.info}>
@@ -161,23 +163,26 @@ export default function ProductInfo({ product }) {
         <button
           type="button"
           className={styles.shareBtn}
-          onClick={handleShare}
+          onClick={share}
           aria-label="Share"
         >
           <FiShare2 size={18} />
         </button>
       </div>
-      <div className={styles.priceRow}>
-        <span className={styles.price}>
-          {showFrom ? <span className={styles.fromLabel}>From </span> : null}
-          {formatPrice(displayPrice)}
-        </span>
-        {displayMrp && displayMrp > displayPrice ? (
-          <>
-            <span className={styles.mrp}>{formatPrice(displayMrp)}</span>
-            <span className={styles.save}>{discount}% off</span>
-          </>
-        ) : null}
+      {!hasVariants && (
+        <div className={styles.priceRow}>
+          <span className={styles.price}>{formatPrice(displayPrice)}</span>
+          {displayMrp && displayMrp > displayPrice ? (
+            <>
+              <span className={styles.mrp}>{formatPrice(displayMrp)}</span>
+              <span className={styles.save}>{discount}% off</span>
+            </>
+          ) : null}
+        </div>
+      )}
+
+      <div className={styles.freeGiftSlot}>
+        <FreeGiftBadge variant="pdp" />
       </div>
 
       {variantData && (
@@ -186,10 +191,7 @@ export default function ProductInfo({ product }) {
           className={`${styles.variants} ${shake ? styles.shake : ""}`}
           onAnimationEnd={() => setShake(false)}
         >
-          <span className={styles.variantLabel}>
-            {variantData.variantName}
-            {selectedOption ? `: ${selectedOption.name}` : ""}
-          </span>
+          <span className={styles.variantLabel}>{variantData.variantName}</span>
           <div
             className={styles.variantOptions}
             role="radiogroup"
@@ -198,17 +200,36 @@ export default function ProductInfo({ product }) {
             {options.map((opt) => {
               const optStock = opt.stock ?? 0;
               const isSelected = selectedKey === optionKey(opt);
+              const optMrp = opt.mrp;
+              const optDiscount =
+                optMrp && optMrp > opt.price
+                  ? calcDiscount(optMrp, opt.price)
+                  : 0;
               return (
                 <button
                   key={optionKey(opt)}
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
+                  aria-label={`${opt.name}, ${formatPrice(opt.price)}`}
                   className={`${styles.variantBtn} ${isSelected ? styles.variantBtnActive : ""} ${optStock <= 0 ? styles.variantBtnDisabled : ""} ${variantError ? styles.variantBtnError : ""}`}
                   onClick={() => selectOption(opt)}
                   disabled={optStock <= 0}
                 >
-                  {opt.name}
+                  <span className={styles.variantOptionSize}>{opt.name}</span>
+                  <span className={styles.variantOptionPrice}>
+                    {formatPrice(opt.price)}
+                  </span>
+                  {optDiscount > 0 ? (
+                    <span className={styles.variantOptionMeta}>
+                      <span className={styles.variantOptionMrp}>
+                        {formatPrice(optMrp)}
+                      </span>
+                      <span className={styles.variantOptionOff}>
+                        {optDiscount}% off
+                      </span>
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -231,13 +252,15 @@ export default function ProductInfo({ product }) {
         </p>
       ) : null}
 
-      <div className={styles.stock}>
-        {outOfStock ? (
-          <span className={styles.out}>Out of Stock</span>
-        ) : (
-          <span className={styles.in}>In Stock</span>
-        )}
-      </div>
+      {!hasVariants && (
+        <div className={styles.stock}>
+          {outOfStock ? (
+            <span className={styles.out}>Out of Stock</span>
+          ) : (
+            <span className={styles.in}>In Stock</span>
+          )}
+        </div>
+      )}
 
       {!outOfStock && (
         <div className={styles.actions}>
