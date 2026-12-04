@@ -186,6 +186,22 @@
   object-fit: cover;
 }
 
+@media (min-width: 1200px) {
+  .content {
+    max-width: min(1540px, calc(100vw - 2 * clamp(1rem, 2vw, 2rem)));
+    margin-inline: auto;
+  }
+
+  .videoFrame {
+    min-height: 280px;
+  }
+
+  .video {
+    object-fit: contain;
+    background: #000;
+  }
+}
+
 .cta {
   grid-area: cta;
   align-self: start;

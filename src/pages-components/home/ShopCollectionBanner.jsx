@@ -12,30 +12,50 @@ export default function ShopCollectionBanner() {
   const [revealRef, textVisible] = useScrollReveal({ threshold: 0.2 });
 
   useEffect(() => {
-    const section = sectionRef.current;
     const video = videoRef.current;
-    if (!section || !video) return undefined;
+    if (!video) return undefined;
 
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
     if (reduceMotion) return undefined;
 
+    const tryPlay = () => {
+      if (document.hidden) return;
+      const paused = video.paused;
+      if (!paused) return;
+      video.play().catch(() => {});
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
-          video.play().catch(() => {});
+        if (entry.isIntersecting) {
+          tryPlay();
         } else {
           video.pause();
         }
       },
-      { threshold: [0, 0.3, 0.6] },
+      { threshold: [0, 0.08, 0.2, 0.5], rootMargin: "80px 0px" },
     );
 
-    observer.observe(section);
+    observer.observe(video);
+
+    video.addEventListener("canplay", tryPlay);
+    video.addEventListener("loadeddata", tryPlay);
+
+    const syncOnLoad = () => {
+      const rect = video.getBoundingClientRect();
+      const inView =
+        rect.top < window.innerHeight && rect.bottom > 0 && rect.width > 0;
+      if (inView) tryPlay();
+    };
+    const rafId = requestAnimationFrame(syncOnLoad);
 
     return () => {
+      cancelAnimationFrame(rafId);
       observer.disconnect();
+      video.removeEventListener("canplay", tryPlay);
+      video.removeEventListener("loadeddata", tryPlay);
       video.pause();
     };
   }, []);
@@ -73,7 +93,8 @@ export default function ShopCollectionBanner() {
             muted
             loop
             playsInline
-            preload="metadata"
+            autoPlay
+            preload="auto"
             aria-label="ChaklaDekho kitchen collection"
           />
         </div>

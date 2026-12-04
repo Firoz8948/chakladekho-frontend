@@ -1,0 +1,60 @@
+/* Shared product card grid — keep in sync with shop ProductGrid layout */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.skeletonCard {
+  aspect-ratio: 3 / 4;
+  border-radius: 0;
+}
+
+/* Home / full-width sections: match shop .productArea card width (sidebar + gaps) */
+.gridShell {
+  width: 100%;
+}
+
+@media (min-width: 861px) {
+  .gridShell {
+    max-width: calc(
+      min(1540px, 100vw - 2 * clamp(1rem, 2vw, 2rem)) - 280px -
+        clamp(1.5rem, 3vw, 2.75rem)
+    );
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .gridShell {
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    gap: 6px;
+  }
+}
+
+/* Home featured section — wider shell, 4 cards per row on desktop */
+.gridShellHome {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+}
+
+@media (min-width: 861px) {
+  .gridShellHome {
+    max-width: min(1540px, calc(100vw - 2 * clamp(1rem, 2vw, 2rem)));
+  }
+
+  .gridHome {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import ProductCard from "@/components/ProductCard/ProductCard";
+import gridStyles from "@/components/ProductCard/ProductCardGrid.module.css";
 import styles from "./ProductGrid.module.css";
 
 export default function ProductGrid({
@@ -10,9 +11,9 @@ export default function ProductGrid({
 }) {
   if (loading) {
     return (
-      <div className={styles.grid}>
+      <div className={gridStyles.grid}>
         {Array.from({ length: 15 }).map((_, i) => (
-          <div key={i} className={`skeleton ${styles.skeletonCard}`} />
+          <div key={i} className={`skeleton ${gridStyles.skeletonCard}`} />
         ))}
       </div>
     );
@@ -29,7 +30,7 @@ export default function ProductGrid({
   }
 
   return (
-    <div className={styles.grid}>
+    <div className={gridStyles.grid}>
       {products.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}
@@ -37,7 +38,7 @@ export default function ProductGrid({
         ? Array.from({ length: 3 }).map((_, i) => (
             <div
               key={`loading-more-${i}`}
-              className={`skeleton ${styles.skeletonCard}`}
+              className={`skeleton ${gridStyles.skeletonCard}`}
               aria-hidden="true"
             />
           ))

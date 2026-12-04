@@ -14,6 +14,33 @@
   }
 }
 
+/* Large desktops: show full 21∶8 artwork (no cover crop); cap width at design size */
+@media (min-width: 1200px) {
+  .heroWrapper {
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    background: #fff;
+  }
+
+  .desktopHero {
+    width: 100%;
+    max-width: 2100px;
+  }
+
+  .bannerStage {
+    max-height: none;
+    min-height: 0;
+    aspect-ratio: 21 / 8;
+    height: auto;
+  }
+
+  .bannerImage {
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
 .hero {
   position: relative;
   width: 100%;

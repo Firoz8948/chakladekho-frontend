@@ -39,11 +39,21 @@ export default function CategorySection() {
     setEdges({ start: atStart, end: atEnd });
 
     // One page = one viewport-width of cards; the last page may be partial.
-    const count =
-      maxScroll <= 2 ? 1 : Math.ceil((maxScroll - 2) / el.clientWidth) + 1;
+    const pageWidth = el.clientWidth;
+    if (pageWidth <= 0) {
+      setPages((prev) =>
+        prev.count === 1 && prev.active === 0 ? prev : { count: 1, active: 0 },
+      );
+      return;
+    }
+    const rawCount =
+      maxScroll <= 2 ? 1 : Math.ceil((maxScroll - 2) / pageWidth) + 1;
+    const count = Number.isFinite(rawCount)
+      ? Math.min(Math.max(1, rawCount), 50)
+      : 1;
     const active = atEnd
       ? count - 1
-      : Math.min(count - 1, Math.round(el.scrollLeft / el.clientWidth));
+      : Math.min(count - 1, Math.round(el.scrollLeft / pageWidth));
     setPages((prev) =>
       prev.count === count && prev.active === active ? prev : { count, active },
     );
@@ -175,9 +185,9 @@ export default function CategorySection() {
           </div>
         </div>
 
-        {pages.count > 1 ? (
+        {pages.count > 1 && Number.isFinite(pages.count) ? (
           <div className={styles.dots} role="tablist" aria-label="Category pages">
-            {Array.from({ length: pages.count }).map((_, i) => (
+            {Array.from({ length: Math.min(pages.count, 50) }).map((_, i) => (
               <button
                 key={i}
                 type="button"
