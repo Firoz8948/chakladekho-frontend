@@ -65,7 +65,7 @@ export default function AdminPromoCodesPage() {
   const [saving, setSaving] = useState(false);
   const [usagePromo, setUsagePromo] = useState(null);
   const [usageLoading, setUsageLoading] = useState(false);
-  const { gift, promos } = useAdminWhatsAppOutreach();
+  const { gift, promos: outreachPromos } = useAdminWhatsAppOutreach();
 
   const load = async () => {
     setLoading(true);
@@ -484,7 +484,7 @@ export default function AdminPromoCodesPage() {
                             phone={row.customer_phone}
                             customerName={row.customer_name}
                             gift={gift}
-                            promos={promos}
+                            promos={outreachPromos}
                           />
                         </span>
                       ) : (
