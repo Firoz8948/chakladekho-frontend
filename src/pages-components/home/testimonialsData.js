@@ -2,7 +2,6 @@
 
 export const REVIEW_VIDEOS = [
   "https://chakladekho.b-cdn.net/reviews/WhatsApp%20Video%202026-12-03%20at%2011.11.00%20PM%20(1).mp4",
-  "https://chakladekho.b-cdn.net/reviews/WhatsApp%20Video%202026-12-03%20at%2011.11.00%20PM.mp4",
   "https://chakladekho.b-cdn.net/reviews/WhatsApp%20Video%202026-12-03%20at%2011.19.47%20PM.mp4",
 ];
 
@@ -10,12 +9,6 @@ export const GOOGLE_REVIEWS_URL =
   "https://g.page/r/CTTgOcuHo5TrEAE/review";
 
 export const TEXT_REVIEWS = [
-  {
-    name: "Shubhasis Chatkhandi",
-    location: "Kolkata, West Bengal",
-    rating: 5,
-    text: "For all future buyers from Chakladekho, I would like to hugely recommend this company for genuine products which they sell. Their products are of very superior quality yet pocket friendly. Moreover, the company is extremely cooperative and I can assure you would have a wonderful experience buying products from Chakladekho.",
-  },
   {
     name: "Shubhasis Chatkhandi",
     location: "Kolkata, West Bengal",
